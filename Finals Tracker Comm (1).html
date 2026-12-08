@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finals Tracker: Dec 9 to 16</title>
+<meta name="claude:search" content="Shared school activity tracker for a Communications class in December 2026. A Christmas countdown main page links to a separate page for each classmate, where they can check off tasks, change status, filter by subject and priority, and search. Red and green theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#eef6f0; --card:#ffffff; --ink:#1b2a1f; --muted:#5b6b5f; --line:#d9ebdc; --red:#9b1c24; --green:#2a6144; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  button, select, input { cursor:pointer; font:inherit; }
+  a { color:inherit; }
+  .wrap { max-width:960px; margin:0 auto; }
+  header.hero-top { position:relative; background:radial-gradient(circle at 88% 8%, #c8323b 0%, transparent 42%), linear-gradient(135deg,#7f141b,#9b1c24 55%,#6e1419); color:#fff; padding:36px 20px 30px; }
+  header.hero-top::after { content:""; position:absolute; left:0; right:0; bottom:-12px; height:24px; background:radial-gradient(circle at 11px 6px, #2a6144 9px, transparent 10px) 0 0 / 22px 22px repeat-x; pointer-events:none; z-index:2; }
+  header.sub-top { background:var(--red); color:#fff; padding:18px 20px 20px; }
+  .xmas { background:var(--green); color:#ffb3b3; border-radius:14px; padding:18px 22px; display:flex; align-items:center; gap:12px; font-size:2rem; font-weight:600; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .xmas b { font-size:6rem; line-height:1; color:#b8f5c6; }
+  .xmas .clock { font-size:3rem; line-height:1; font-weight:700; color:#b8f5c6; font-variant-numeric:tabular-nums; }
+  .xmas .unit { font-size:1.5rem; text-transform:uppercase; }
+  .xmas .tree { font-size:2.4rem; }
+  .hero { display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:center; text-align:center; margin-top:16px; }
+  .heroText { width:100%; }
+  .meme span { display:block; }
+  .joke { font-style:italic; opacity:.95; margin-bottom:6px; }
+  .jokeMain { color:var(--red); font-size:1.1rem; font-weight:600; margin:4px 0 16px; opacity:1; }
+  h1 { margin:0 0 6px; font-size:1.7rem; }
+  header p { margin:0; opacity:.92; }
+  .note { margin-top:12px; display:inline-block; background:#f3fbf5; color:#1d4d33; border-radius:10px; padding:8px 12px; font-weight:600; }
+  .meme { position:relative; margin:0; width:260px; max-width:100%; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.3); background:#000; }
+  .meme img { display:block; width:100%; height:auto; }
+  .meme.centered { margin:14px auto 6px; }
+  #personView header .wrap { text-align:center; }
+  #personView .stats, #personView .jump { justify-content:center; }
+  .meme span { position:absolute; left:0; right:0; text-align:center; color:#fff; font-family:Impact,"Anton",Haettenschweiler,"Arial Black",sans-serif; font-size:2rem; text-transform:uppercase; letter-spacing:1px; text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 6px #000; padding:0 8px; line-height:1.1; }
+  .meme .top { top:10px; }
+  .meme .bot { bottom:10px; }
+  .back { display:inline-block; color:#fff; text-decoration:none; background:rgba(255,255,255,.18); border-radius:99px; padding:6px 14px; font-size:.9rem; margin-bottom:12px; }
+  .back:hover { background:rgba(255,255,255,.3); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .stat { background:rgba(255,255,255,.18); border-radius:14px; padding:10px 14px; min-width:110px; }
+  .stat b { display:block; font-size:1.4rem; }
+  .progress { height:12px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:16px; overflow:hidden; }
+  .progress > div { height:100%; width:0; background:#fff; border-radius:99px; transition:width .4s ease; }
+  .jump { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .jump a { background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:99px; padding:7px 14px; text-decoration:none; font-size:.9rem; }
+  .jump a.on { background:#f3fbf5; color:#1d4d33; font-weight:600; }
+  main.page { padding:18px 16px 60px; background:#fff; border-radius:18px 18px 0 0; margin-top:-14px; position:relative; min-height:70vh; }
+  h2.sectionHead { font-size:1.2rem; margin:8px 0 12px; }
+  .pcards { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .pcard { display:flex; flex-direction:column; justify-content:center; min-height:170px; text-decoration:none; background:var(--card); border-radius:16px; padding:26px 22px; border-top:6px solid var(--red); box-shadow:0 2px 10px rgba(60,40,140,.08); transition:transform .15s, box-shadow .15s; }
+  .pcard:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(60,40,140,.15); }
+  .pcard h3 { margin:0 0 8px; font-size:1.8rem; color:#1d4d33; }
+  .pcard .sub { font-size:.95rem; color:var(--muted); margin-bottom:12px; }
+  .pcard .mini { height:14px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .pcard .mini > div { height:100%; background:var(--green); border-radius:99px; }
+  .pcard.instr { border-top-color:var(--green); }
+  .controls { position:sticky; top:0; background:#fff; padding:12px 0 10px; z-index:5; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  input[type=search], select { padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+  input[type=search] { flex:1; min-width:180px; }
+  .chip { border:none; padding:7px 13px; border-radius:99px; font-size:.88rem; color:#fff; opacity:.45; transition:opacity .2s, transform .15s; }
+  .chip.on { opacity:1; }
+  .chip:hover { transform:translateY(-1px); }
+  .chip.all { background:var(--green); }
+  button.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  button.ghost:hover { border-color:#7fd19a; }
+  section.subject { margin-top:22px; }
+  section.subject h2 { display:flex; align-items:center; gap:10px; font-size:1.5rem; margin:0 0 12px; }
+  .dot { width:14px; height:14px; border-radius:50%; display:inline-block; }
+  .count { font-size:.95rem; color:var(--muted); font-weight:normal; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; }
+  .card { background:var(--card); border-radius:18px; padding:22px 22px 20px; border-left:6px solid var(--c); box-shadow:0 2px 10px rgba(60,40,140,.07); display:flex; flex-direction:column; gap:8px; transition:transform .15s, box-shadow .15s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(60,40,140,.13); }
+  .card.done { opacity:.6; }
+  .card.done .title { text-decoration:line-through; }
+  .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .title { font-weight:600; line-height:1.3; font-size:1.2rem; }
+  .check { width:26px; height:26px; accent-color:var(--green); cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; }
+  .badge { font-size:.84rem; padding:4px 11px; border-radius:99px; font-weight:600; color:#fff; }
+  .badge.type { background:#e6f2ea; color:#1d4d33; }
+  .pri-Urgent { background:#b3262e; } .pri-High { background:#c8383f; } .pri-Medium { background:#a8861a; color:#fff7d6; } .pri-Low { background:#3a8a5c; } .pri-Done { background:#2f8f4e; }
+  .due { font-size:.98rem; font-weight:600; }
+  .due.over { color:#b3262e; } .due.soon { color:#b26a00; } .due.ok { color:#23703f; } .due.none { color:var(--muted); font-weight:normal; }
+  .notes { font-size:1rem; color:var(--muted); line-height:1.45; }
+  .src { font-size:.9rem; color:var(--muted); }
+  select.status { font-size:1rem; padding:9px 12px; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  .savebar { background:#fff4e0; color:#6b3d00; border-radius:10px; padding:8px 12px; font-size:.85rem; margin-top:8px; display:none; }
+  .savebar.show { display:block; }
+  .icard { background:var(--card); border-radius:16px; padding:14px 16px; border-left:6px solid var(--c); box-shadow:0 2px 10px rgba(60,40,140,.07); margin-bottom:12px; }
+  .icard h3 { margin:0 0 6px; font-size:1.02rem; }
+  .icard .meta { font-size:.8rem; color:var(--muted); margin-bottom:6px; }
+  .icard .due-line { font-size:.85rem; font-weight:600; margin-bottom:6px; }
+  .icard details summary { cursor:pointer; font-weight:600; color:var(--muted); margin:6px 0; }
+  .icard ul { margin:6px 0 0; padding-left:20px; font-size:.9rem; line-height:1.45; }
+  .rubric { background:#eef7f0; border-radius:10px; padding:8px 10px; font-size:.85rem; margin-top:8px; }
+  .note-box { background:#fff4e0; border-radius:10px; padding:8px 10px; font-size:.85rem; margin-top:8px; color:#6b3d00; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; margin-top:30px; }
+  @media (max-width:560px) { .meme { width:100%; } .xmas { flex-wrap:wrap; font-size:1.4rem; } .xmas b { font-size:3.8rem; } .xmas .clock { font-size:1.9rem; } .xmas .unit { font-size:1rem; } }
+  @media (max-width:700px) { .pcards { grid-template-columns:1fr 1fr; } }
+  @media (max-width:440px) { .pcards { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+
+  /* ---- Typography ---- */
+  h1 { font-family:"Fraunces",Georgia,serif; font-size:2.6rem; font-weight:600; font-style:italic; letter-spacing:-.5px; line-height:1.1; }
+  h2.sectionHead { font-family:"Fraunces",Georgia,serif; font-size:1.7rem; font-weight:600; }
+  .pcard h3 { font-family:"Fraunces",Georgia,serif; font-weight:600; }
+  .xmas { font-family:"DM Sans",system-ui,sans-serif; }
+  .xmas .unit { font-family:"DM Sans",system-ui,sans-serif; }
+  .jokeMain { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; }
+
+  /* ---- Christmas lights ---- */
+  .lights { position:fixed; top:0; left:0; right:0; height:30px; pointer-events:none; z-index:9999; }
+  .lights::before { content:""; position:absolute; left:0; right:0; top:6px; height:2px; background:rgba(27,42,31,.7); }
+  .bulb { position:absolute; top:8px; width:12px; height:16px; margin-left:-6px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow:0 0 8px 2px currentColor; animation:twinkle 1.8s ease-in-out infinite; }
+  .bulb::before { content:""; position:absolute; top:-4px; left:3px; width:6px; height:4px; background:#2b2b2b; border-radius:2px; }
+  @keyframes twinkle { 0%,100% { opacity:.35; filter:brightness(.7); } 50% { opacity:1; filter:brightness(1.3); } }
+
+  /* ---- Snow ---- */
+  #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9998; }
+
+  /* ---- Sparkles ---- */
+  .spark { position:fixed; pointer-events:none; z-index:9997; font-size:18px; transform:translate(-50%,-50%); animation:spark .9s ease-out forwards; }
+  @keyframes spark { to { transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity:0; } }
+
+  /* ---- Moving pictures ---- */
+  .meme { animation:bob 4.5s ease-in-out infinite; cursor:pointer; }
+  .meme.wiggle { animation:wiggle .7s ease-in-out; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+  @keyframes wiggle { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-6deg) scale(1.03); } 40% { transform:rotate(6deg); } 60% { transform:rotate(-4deg); } 80% { transform:rotate(3deg); } }
+  .xmas .clock { animation:pop .4s ease-out; }
+  @keyframes pop { from { transform:scale(1.14); } to { transform:scale(1); } }
+  .pcards.intro .pcard { animation:rise .6s ease backwards; }
+  .pcards.intro .pcard:nth-child(2) { animation-delay:.08s; }
+  .pcards.intro .pcard:nth-child(3) { animation-delay:.16s; }
+  .pcards.intro .pcard:nth-child(4) { animation-delay:.24s; }
+  .pcards.intro .pcard:nth-child(5) { animation-delay:.32s; }
+  .pcards.intro .pcard:nth-child(6) { animation-delay:.40s; }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .pcard { transition:transform .2s ease, box-shadow .2s ease; }
+  .pcard:hover { box-shadow:0 12px 28px rgba(42,97,68,.25); }
+  .pcard .mini > div { background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0 6px, transparent 6px 12px); }
+  .stat { transition:transform .2s ease; }
+  .stat:hover { transform:translateY(-3px) rotate(-1deg); }
+
+  /* ---- Bouncing cat ---- */
+  .bouncer { position:fixed; left:0; top:0; width:130px; height:130px; object-fit:cover; border-radius:50%; border:3px solid #fff; box-shadow:0 8px 20px rgba(0,0,0,.35); z-index:9996; cursor:pointer; will-change:transform; user-select:none; -webkit-user-drag:none; }
+  @media (max-width:560px) { .bouncer { width:96px; height:96px; } }
+
+  @media (prefers-reduced-motion:reduce) {
+    .bouncer { display:none; }
+    .bulb, .meme, .spark, .pcards .pcard, .xmas .clock { animation:none !important; }
+    #snow { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- MAIN PAGE -->
+<div id="homeView">
+  <header class="hero-top">
+    <div class="wrap">
+      <div class="xmas"><span class="tree">🎄</span><span id="xmasLine">--</span></div>
+      <div class="hero">
+        <div class="heroText">
+          <h1>Our final week</h1>
+          <div class="note">guys sabay tayong gra-graduate ha</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="page wrap">
+    <div class="joke jokeMain".></div>
+    <h2 class="sectionHead">the "opinionated" students of comm 3</h2>
+    <div class="pcards" id="homeCards"></div>
+    <footer>Changes you make are shared with everyone who can open this page. Countdowns update each day.</footer>
+  </main>
+</div>
+
+<!-- ONE CLASSMATE'S PAGE -->
+<div id="personView" hidden>
+  <header class="sub-top">
+    <div class="wrap">
+      <a class="back" href="#">← Main page</a>
+      <h1 id="pName"></h1>
+        <figure class="meme centered">
+          <img src="cat.jpg" alt="A grey and white cat looking up, with the meme text WALANG MADR-DROP">
+          <span class="top">Walang</span>
+          <span class="bot">Madr-drop</span>
+        </figure>
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b>Activities</div>
+        <div class="stat"><b id="sDone">0</b>Done</div>
+        <div class="stat"><b id="sUrgent">0</b>Urgent</div>
+        <div class="stat"><b id="sWeek">0</b>Due in 3 days</div>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <nav class="jump" id="jump"></nav>
+    </div>
+  </header>
+  <main class="page wrap">
+    <div class="controls">
+      <div class="row">
+        <input id="q" type="search" placeholder="Search activities, notes or sources...">
+        <select id="pri">
+          <option value="">All priorities</option>
+          <option>Urgent</option><option>High</option><option>Medium</option><option>Low</option><option>Done</option>
+        </select>
+        <select id="sort">
+          <option value="subject">Group by subject</option>
+          <option value="date">Sort by deadline</option>
+        </select>
+        <button class="ghost" id="clearF">Clear filters</button>
+      </div>
+      <div class="row" id="chips"></div>
+      <div class="savebar" id="saveBar"></div>
+    </div>
+    <div id="board"></div>
+    <footer>Changes you make are shared with everyone who can open this page.</footer>
+  </main>
+</div>
+
+<!-- INSTRUCTIONS PAGE -->
+<div id="instrView" hidden>
+  <header class="sub-top">
+    <div class="wrap">
+      <a class="back" href="#">← Main page</a>
+      <h1>Instructions and criteria</h1>
+    </div>
+  </header>
+  <main class="page wrap">
+    <div class="controls">
+      <div class="row">
+        <input id="iq" type="search" placeholder="Search instructions, criteria or source files...">
+      </div>
+    </div>
+    <div id="instrList"></div>
+    <footer>Sources are the files and screenshots you sent. Quoted points are summaries; check the original for exact wording.</footer>
+  </main>
+</div>
+
+<script>
+window.addEventListener("error", function(e){
+  const b = document.createElement("div");
+  b.style.cssText = "background:#fff;color:#b00020;padding:8px 12px;font:14px system-ui";
+  b.textContent = "Something went wrong: " + e.message;
+  document.body.prepend(b);
+});
+
+const SUBJECTS = {
+  "Broadcasting":            { c:"#b3262e" },
+  "Communication Research":  { c:"#2e7d4f" },
+  "Typography and Layout":   { c:"#c8383f" },
+  "JPP (Feature Writing)":   { c:"#3f8f63" },
+  "CFE":                     { c:"#8e2a33" },
+  "Social Media":            { c:"#4fa37a" },
+  "Station Management":      { c:"#8a2a2a" },
+  "FIL 102":                 { c:"#256b47" },
+  "Not stated":              { c:"#7a8088" },
+  "Multimedia (for friends)":{ c:"#c2406a" }
+};
+const STATUSES = ["To do","Next","Last chance","Extended","Missed","In progress","Done"];
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+
+// Classmates. Each has a page at #id. "skip" lists subjects that person does not have.
+const PEOPLE = [
+  { id:"arthea",  name:"Arthea",  skip:[] },
+  { id:"tristan", name:"Tristan", skip:[] },
+  { id:"josh",    name:"Josh",    skip:[] },
+  { id:"febbie",  name:"Febbie",  skip:[] },
+  { id:"zizi",    name:"Zizi",    skip:["Multimedia (for friends)"] }
+];
+
+// [id, subject, priority, activity, type, status, deadline, notes, source]
+const DATA = [
+ [1,"Broadcasting","Urgent","Activity 1 (TRUE/FALSE on MTRCB and NTC)","Quiz","Missed","2026-12-10","Missed; send it","Canva deck, slide 11"],
+ [2,"Broadcasting","Urgent","Essay (MTRCB and NTC, 2 questions)","Essay","Missed","2026-12-10","Missed; send it","Canva deck, slide 12"],
+ [3,"Broadcasting","High","MOJO News Report: Sara Duterte impeachment testimony","Performance task","Extended","2026-12-16","On-scene report (3 to 5 min), vertical (60 to 90 s), behind-the-scenes (5 to 10 items)","FINAL-PROJECT_1.pdf"],
+ [4,"Broadcasting","Urgent","Midterm Performance Task: Design Your Own Radio Program","Performance task","Last chance","2026-12-15","Draft has format, title and Nueva Vizcaya audience; UGT justification blank","Midterms-Performance-Task.docx"],
+ [5,"Broadcasting","High","Quiz 2 (Scheduling, Audience Analysis and Engagement)","Quiz","Next","2026-12-15","Slides 41 to 44 of the audience analysis deck","Impact Inc quiz deck"],
+ [6,"Broadcasting","Medium","Class Activity: The Newsroom Challenge","Activity","To do","2026-12-15","Status not confirmed","Class Activity and Rubric slides"],
+ [7,"Communication Research","High","Review of literature: 10 scholarly studies","Final project","To do","2026-12-12","Peer-reviewed, 2021 to 2026 preferred","FINAL-PROJECT.pdf, Parts 2 and 3"],
+ [8,"Communication Research","High","Simulacrum sheet: one row per study","Output","To do","2026-12-12","Write in your own words, do not copy-paste","Simulacrum_Task-Sample.xlsx"],
+ [9,"Communication Research","Medium","Comparative analysis and conclusion","Final project","To do","2026-12-15","","FINAL-PROJECT.pdf, Parts 3 and 4"],
+ [10,"Typography and Layout","High","Final project proposal (send first)","Proposal","To do","2026-12-13","Partners listed as Zizi and Josh","Typography proposal screenshots"],
+ [11,"Typography and Layout","High","Final project plan (printed): storybook, magazine or newspaper","Final project","To do","2026-12-14","Eight required parts; submit before class ends","Typography proposal screenshots"],
+ [12,"JPP (Feature Writing)","Urgent","Travelogue feature: draft first","Output","To do","2026-12-11","Draft comes before the final","Baklaaags.pdf"],
+ [13,"JPP (Feature Writing)","High","Travelogue feature: final","Output","To do","2026-12-11","","Baklaaags.pdf"],
+ [14,"JPP (Feature Writing)","Done","10 news articles on current events","Output","Done","","","No file"],
+ [15,"CFE","High","Midterm exam (make-up)","Exam","Missed","2026-12-14","Ask the teacher about a make-up exam","No file"],
+ [16,"CFE","High","Advocacy video (3 to 5 min) and presentation","Final project","To do","2026-12-14","","Baklaaags.pdf"],
+ [17,"Social Media","High","SMART objectives for social media campaign","Output","To do","2026-12-10","Pick a product, advocacy or campaign; submit at next meeting","Activity slide, page 33"],
+ [18,"Station Management","High","Screen recording of own reporting","Requirement","To do","2026-12-15","Required by instructor","No file"],
+ [19,"FIL 102","Urgent","FIL 102 incomplete (INC) grade","Grade concern","To do","2026-12-10","Talk to the teacher about completing the requirements","No file"],
+ [20,"CFE","High","Brown booklet with 3 religious involvements","Requirement","To do","2026-12-14","Complete the booklet and submit it","No file"],
+ [21,"Multimedia (for friends)","High","Prelims: podcast script and video (individual)","Output","To do","2026-12-11","","Baklaaags.pdf"],
+ [22,"Multimedia (for friends)","Medium","Podcast Task 1: watch Dani's podcast video, answer PPT questions","Task","To do","2026-12-11","","Baklaaags.pdf"],
+ [23,"Multimedia (for friends)","Medium","Story for Josh (format in group chat)","Task","To do","2026-12-11","","Group chat"],
+ [24,"Multimedia (for friends)","Medium","Film analysis (Google Doc)","Task","To do","2026-12-11","","Baklaaags.pdf"],
+ [25,"Multimedia (for friends)","Medium","Podcast group script","Output","To do","2026-12-12","","Baklaaags.pdf"],
+ [26,"Multimedia (for friends)","Low","Final project film","Final project","To do","2026-12-14","","Baklaaags.pdf"],
+ [27,"Multimedia (for friends)","Low","Final project screenplay","Final project","To do","2026-12-14","","Baklaaags.pdf"],
+ [28,"Multimedia (for friends)","Low","Final project narrative","Final project","To do","2026-12-14","","Baklaaags.pdf"]
+];
+
+// Statuses changed by anyone, keyed "person-itemId". Shared through the page's database when it is available.
+let overrides = {};
+let db = null;
+let curPerson = null;
+let activeSubjects = new Set();
+const qEl = document.getElementById("q"), priEl = document.getElementById("pri"), sortEl = document.getElementById("sort");
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text !== undefined) n.textContent = text;
+  return n;
+}
+function note(msg){
+  const b = document.getElementById("saveBar");
+  b.textContent = msg || "";
+  b.classList.toggle("show", !!msg);
+}
+function personObj(id){ return PEOPLE.find(p => p.id === id); }
+function statusOf(person, it){
+  const v = overrides[person + "-" + it[0]];
+  return STATUSES.includes(v) ? v : it[5];
+}
+function itemsFor(person){
+  const p = personObj(person);
+  return DATA.filter(d => !p.skip.includes(d[1])).map(d => ({
+    id:d[0], subject:d[1], pri:d[2], activity:d[3], type:d[4],
+    status: statusOf(person, d), deadline:d[6], notes:d[7], src:d[8]
+  }));
+}
+
+function setStatus(person, it, value){
+  if(!STATUSES.includes(value)) return;
+  const key = person + "-" + it.id;
+  overrides[key] = value;
+  it.status = value;
+  if(db){
+    try {
+      Promise.resolve(db.doc("status/" + key).set({ status: value })).catch(() =>
+        note("That change did not save. Only contributors can change statuses. Ask the page owner, or check your connection.")
+      );
+    } catch(e){ note("That change did not save. Check your connection."); }
+  } else {
+    try { localStorage.setItem("collabOverrides", JSON.stringify(overrides)); } catch(e){}
+  }
+  render();
+}
+
+function daysLeft(iso){
+  if(!iso) return null;
+  const d = new Date(iso + "T00:00:00");
+  return Math.round((d - TODAY) / 86400000);
+}
+function dueText(it){
+  if(it.status === "Done") return {cls:"ok", txt:"Finished"};
+  const n = daysLeft(it.deadline);
+  if(n === null) return {cls:"none", txt:"No deadline yet"};
+  if(n < 0) return {cls:"over", txt:"Overdue by " + (-n) + " day" + (n === -1 ? "" : "s")};
+  if(n === 0) return {cls:"soon", txt:"Due today"};
+  if(n <= 3) return {cls:"soon", txt:"Due in " + n + " day" + (n === 1 ? "" : "s")};
+  return {cls:"ok", txt:"Due " + new Date(it.deadline + "T00:00:00").toLocaleDateString("en-PH", {month:"short", day:"numeric"})};
+}
+
+/* ---------- Main page ---------- */
+function renderHome(){
+  const wrap = document.getElementById("homeCards");
+  wrap.textContent = "";
+  PEOPLE.forEach(p => {
+    const list = itemsFor(p.id);
+    const done = list.filter(i => i.status === "Done").length;
+    const pct = list.length ? Math.round(done / list.length * 100) : 0;
+    const a = el("a", "pcard");
+    a.href = "#" + p.id;
+    a.appendChild(el("h3", "", p.name));
+    a.appendChild(el("div", "sub", done + " of " + list.length + " done"));
+    const mini = el("div", "mini");
+    const fill = el("div"); fill.style.width = pct + "%";
+    mini.appendChild(fill);
+    a.appendChild(mini);
+    wrap.appendChild(a);
+  });
+  const ia = el("a", "pcard instr");
+  ia.href = "#instructions";
+  ia.appendChild(el("h3", "", "Instructions and criteria"));
+  ia.appendChild(el("div", "sub", "Requirements and grading criteria from the files and messages"));
+  wrap.appendChild(ia);
+}
+
+function updateXmas(){
+  const now = new Date();
+  const line = document.getElementById("xmasLine");
+  if(now.getMonth() === 11 && now.getDate() === 25){
+    line.textContent = "Merry Christmas! 🎁";
+    return;
+  }
+  let t = new Date(now.getFullYear(), 11, 25);
+  if(t <= now) t = new Date(now.getFullYear() + 1, 11, 25);
+  let ms = t - now;
+  const days = Math.floor(ms / 86400000); ms -= days * 86400000;
+  const hrs = Math.floor(ms / 3600000); ms -= hrs * 3600000;
+  const mins = Math.floor(ms / 60000); ms -= mins * 60000;
+  const secs = Math.floor(ms / 1000);
+  const pad = v => String(v).padStart(2, "0");
+  line.textContent = "";
+  line.appendChild(el("b", "", String(days)));
+  line.appendChild(el("span", "unit", days === 1 ? " DAY " : " FUCKING DAYS "));
+  line.appendChild(el("span", "clock", pad(hrs)));
+  line.appendChild(el("span", "unit", " HR "));
+  line.appendChild(el("span", "clock", pad(mins)));
+  line.appendChild(el("span", "unit", " MNS "));
+  line.appendChild(el("span", "clock", pad(secs)));
+  line.appendChild(el("span", "unit", " SECONDS UNTIL CHRISTMAS"));
+}
+
+/* ---------- One classmate's page ---------- */
+function visible(list){
+  const q = qEl.value.trim().toLowerCase();
+  return list.filter(it => {
+    if(activeSubjects.size && !activeSubjects.has(it.subject)) return false;
+    if(priEl.value && it.pri !== priEl.value) return false;
+    if(q && !(it.activity + " " + it.notes + " " + it.src + " " + it.subject + " " + it.type).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function card(person, it){
+  const isDone = it.status === "Done";
+  const d = el("div", "card" + (isDone ? " done" : ""));
+  d.style.setProperty("--c", SUBJECTS[it.subject].c);
+  const top = el("div", "top");
+  top.appendChild(el("div", "title", it.activity));
+  const chk = document.createElement("input");
+  chk.type = "checkbox"; chk.className = "check"; chk.checked = isDone; chk.title = "Mark done";
+  chk.onchange = () => setStatus(person, it, chk.checked ? "Done" : "To do");
+  top.appendChild(chk);
+  d.appendChild(top);
+  const badges = el("div", "badges");
+  badges.appendChild(el("span", "badge pri-" + it.pri, it.pri));
+  badges.appendChild(el("span", "badge type", it.type));
+  d.appendChild(badges);
+  const due = dueText(it);
+  d.appendChild(el("div", "due " + due.cls, due.txt));
+  if(it.notes) d.appendChild(el("div", "notes", it.notes));
+  d.appendChild(el("div", "src", "Source: " + it.src));
+  const sel = document.createElement("select");
+  sel.className = "status";
+  STATUSES.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s; o.textContent = s;
+    if(s === it.status) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => setStatus(person, it, sel.value);
+  d.appendChild(sel);
+  return d;
+}
+
+function renderPerson(){
+  const p = personObj(curPerson);
+  if(!p) return;
+  document.getElementById("pName").textContent = p.name;
+  document.title = "Finals Tracker: " + p.name;
+
+  // Jump links to the other classmates
+  const jump = document.getElementById("jump");
+  jump.textContent = "";
+  PEOPLE.forEach(o => {
+    const a = el("a", o.id === curPerson ? "on" : "", o.name);
+    a.href = "#" + o.id;
+    jump.appendChild(a);
+  });
+
+  // Subject filter chips
+  const chips = document.getElementById("chips");
+  chips.textContent = "";
+  const all = el("button", "chip all" + (activeSubjects.size === 0 ? " on" : ""), "All subjects");
+  all.onclick = () => { activeSubjects.clear(); render(); };
+  chips.appendChild(all);
+  Object.keys(SUBJECTS).filter(n => !p.skip.includes(n)).forEach(name => {
+    const b = el("button", "chip" + (activeSubjects.has(name) ? " on" : ""), name);
+    b.style.background = SUBJECTS[name].c;
+    b.onclick = () => { activeSubjects.has(name) ? activeSubjects.delete(name) : activeSubjects.add(name); render(); };
+    chips.appendChild(b);
+  });
+
+  // Stats for this person
+  const all2 = itemsFor(curPerson);
+  const done = all2.filter(i => i.status === "Done").length;
+  document.getElementById("sTotal").textContent = all2.length;
+  document.getElementById("sDone").textContent = done;
+  document.getElementById("sUrgent").textContent = all2.filter(i => i.pri === "Urgent" && i.status !== "Done").length;
+  document.getElementById("sWeek").textContent = all2.filter(i => { if(i.status === "Done") return false; const n = daysLeft(i.deadline); return n !== null && n >= 0 && n <= 3; }).length;
+  document.getElementById("bar").style.width = (all2.length ? Math.round(done / all2.length * 100) : 0) + "%";
+
+  // The board
+  const board = document.getElementById("board");
+  board.textContent = "";
+  const list = visible(all2);
+  if(!list.length){ board.appendChild(el("div", "empty", "Nothing matches. Try clearing a filter.")); return; }
+  if(sortEl.value === "date"){
+    const order = ["Urgent","High","Medium","Low","Done"];
+    const sorted = [...list].sort((a, b) => {
+      const da = a.deadline || "9999", db2 = b.deadline || "9999";
+      if(da !== db2) return da < db2 ? -1 : 1;
+      return order.indexOf(a.pri) - order.indexOf(b.pri);
+    });
+    const grid = el("div", "grid");
+    sorted.forEach(it => grid.appendChild(card(curPerson, it)));
+    board.appendChild(grid);
+  } else {
+    Object.keys(SUBJECTS).forEach(name => {
+      const group = list.filter(i => i.subject === name);
+      if(!group.length) return;
+      const sec = el("section", "subject");
+      const h = el("h2");
+      const dot = el("span", "dot"); dot.style.background = SUBJECTS[name].c;
+      h.appendChild(dot);
+      h.appendChild(document.createTextNode(name + " "));
+      h.appendChild(el("span", "count", group.filter(i => i.status === "Done").length + "/" + group.length + " done"));
+      sec.appendChild(h);
+      const grid = el("div", "grid");
+      group.forEach(it => grid.appendChild(card(curPerson, it)));
+      sec.appendChild(grid);
+      board.appendChild(sec);
+    });
+  }
+}
+
+qEl.oninput = renderPerson;
+priEl.onchange = renderPerson;
+sortEl.onchange = renderPerson;
+document.getElementById("clearF").onclick = () => {
+  activeSubjects.clear(); qEl.value = ""; priEl.value = ""; sortEl.value = "subject";
+  render();
+};
+
+const INSTR = [
+ {subject:"Broadcasting", title:"MOJO News Report: Sara Duterte impeachment testimony", src:"FINAL-PROJECT_1.pdf (MOJO instructions and grading rubric); your Broadcasting message", due:"Extended to Dec 16 (the original Dec 4 coverage date has passed)",
+  bullets:["Individual or group. Use a smartphone as the main recording and production device.","Gather information from credible news organizations, official statements, court documents and verified sources.","Prepare a news angle, monitor the proceedings, and document significant developments.","All footage, interviews, narration and graphics must be original or properly credited.","Output 1: on-scene report, 3 to 5 min, 16:9, shot on campus, with reporter intro, narration, footage, interviews or verified statements, and closing.","Output 2: vertical news update, 60 to 90 s, 9:16, for Reels, TikTok or Shorts, covering one major development.","Output 3: 5 to 10 original photos or short clips of preparation and production, with captions and photo credits."],
+  rubric:"News gathering and accuracy 20 · Writing and delivery 15 · MoJo techniques 15 · Video and audio quality 15 · Interviews and sources 10 · Editing and visual storytelling 10 · Ethics, fairness and balance 10 · Creativity and presentation 5 = 100",
+  note:"Your message said to cover the listed events if you missed UWeek coverage, but those events aren't in the files. The event you named is Sara Duterte's testimony."},
+ {subject:"Broadcasting", title:"Class Activity: The Newsroom Challenge", src:"Screenshots: 'Class Activity: The Newsroom Challenge' and 'Activity Rubric and Processing' slides", due:"No date on the slides",
+  bullets:["Scenario: a strong Super El Niño surge in Northern Luzon including Nueva Vizcaya, heat index 50°C. Classes are suspended. A social media post claims two deaths and several heat illnesses, with no official confirmation.","Task 1: identify the news values in the situation.","Task 2: name at least five sources you would contact.","Task 3: separate confirmed information from unverified claims.","Task 4: write a 30 to 45 second broadcast script and deliver it.","Guide questions: why the alleged deaths shouldn't be reported as confirmed; what harm an incorrect casualty report could cause; how to balance the public's right to know with avoiding panic; which credible sources to approach if officials don't respond; how to balance speed and accuracy in emergency reporting."],
+  rubric:"Accuracy and verification 15 · Completeness 10 · Clarity and organization 10 · Delivery and presentation 10 · Ethical judgment 5 = 50"},
+ {subject:"Broadcasting", title:"Activity 1: TRUE or FALSE", src:"Screenshot: Broadcasting Canva deck, slide 11", due:"Missed (backlog)",
+  bullets:["Write TRUE if the statement is correct, FALSE if wrong.","10 statements about MTRCB (content review, ratings, fines) and NTC (licenses, transmitters, technical signal)."]},
+ {subject:"Broadcasting", title:"Essay", src:"Screenshot: Broadcasting Canva deck, slide 12", due:"Missed (backlog)",
+  bullets:["As a multimedia student, what will happen to Philippine television if there is no MTRCB and NTC? Explain your answer.","If a noontime show airs obscene language at 12 noon, which agency should act and what action can it take? Explain."]},
+ {subject:"Broadcasting", title:"Quiz 2: Scheduling, Audience Analysis and Engagement", src:"Screenshots: Impact Inc quiz deck, slides 42 to 44", due:"Next (per your note)",
+  bullets:["10 items on dayparting, tentpole and block programming, audience analysis dimensions, digital analytics, and cross-platform and community engagement.","Items 9 and 10 are TRUE or FALSE."]},
+ {subject:"Broadcasting", title:"Midterm Performance Task: Design Your Own Radio Program", src:"Midterms-Performance-Task.docx; screenshot: 'Performance Task: Design your own Radio Program' slide", due:"Last chance (per your message)",
+  bullets:["Choose a specific audience, such as college students, farmers, commuters, senior citizens, or rural residents.","Develop: program title and target audience; program objectives; audience needs the program addresses; program format (news, talk show, music, public service, or a combination); a 3 to 5 minute sample radio segment; and an explanation of how the program applies Uses and Gratifications Theory.","Your draft already has a News and Affairs format, the Veritas Issues and News title, a Nueva Vizcaya audience and a 7:30 to 9:00 AM slot. The UGT justification is still blank."]},
+ {subject:"Communication Research", title:"Final Project: review of 10 studies", src:"FINAL-PROJECT.pdf (Communication Research)", due:"Not stated in the file",
+  bullets:["Choose one communication topic and review at least 10 studies: peer-reviewed articles, theses or dissertations, 2021 to 2026 preferred.","For each study, give the authors and year, title, research problem, objectives, methodology, major findings, discussion, and conclusion.","Identify at least three common research problems across the studies, which studies address each, and whether their findings agree.","Compare methodologies: design (quantitative, qualitative or mixed), approach, participants, and sampling.","Examine results, similarities, differences, limitations and research gaps, and end with an evidence-based conclusion.","No blogs, opinion pieces, Wikipedia or unverifiable sources. Include complete citations and DOIs or links."],
+  note:"I only read the first part of this PDF. Check its last page for the rubric."},
+ {subject:"Communication Research", title:"Simulacrum sheet", src:"Simulacrum_Task-Sample.xlsx (sample entry); your message", due:"Not stated",
+  bullets:["One row per study: source authors, copyright, title, abstract, problems and objectives, methodology, results, conclusion and recommendation, and APA reference.","Use the sample entry as a model, but understand each study and write the row in your own words. Don't copy-paste."]},
+ {subject:"Typography and Layout", title:"Final Project: initial planning and proposal", src:"Screenshots of the Typography proposal (pages 1 and 2); your Typography message", due:"Dec 14 (printed). Send the proposal first.",
+  bullets:["Choose ONE format: magazine (40 pages), children's big storybook (16 pages), or newspaper (8 pages).","Required parts: 1) title and publication type; 2) concept and rationale; 3) target audience; 4) at least three objectives; 5) page-by-page outline; 6) visual direction (palette, fonts, layout, illustration or photo style, icons and graphics); 7) at least two preliminary layout sketches; 8) production plan (tools, content sources, steps).","Submit a neatly organized document or presentation, use visual references, and be ready to explain it in class. Submit before class ends."],
+  rubric:"Concept and creativity 15 · Target audience and objectives 10 · Content organization and page planning 25 · Typography and visual design 20 · Preliminary layout sketches 15 · Feasibility and production plan 10 · Organization and presentation 5 = 100",
+  note:"Your message says 'magazine 30 to 40 articles', but the proposal says 40 pages. Confirm which one applies."},
+ {subject:"Social Media", title:"SMART objectives for social media campaign", src:"Screenshot: Activity slide, page 33", due:"Submit at next meeting",
+  bullets:["Choose a product, an advocacy, or anything you want to campaign for.","Set SMART objectives (Specific, Measurable, Achievable, Relevant, Time-bound) for your social media campaign.","Submit them at the next meeting."]},
+ {subject:"JPP (Feature Writing)", title:"Travelogue feature article", src:"Baklaaags.pdf; your JPP message", due:"Dec 11",
+  bullets:["Feature article on your chosen travelogue topic.","Send a draft first, then the final.","10 news articles on current events: done."],
+  note:"No rubric in the files."},
+ {subject:"CFE", title:"Advocacy video and presentation", src:"Baklaaags.pdf", due:"Dec 14",
+  bullets:["3 to 5 minute advocacy video.","Deadline and presentation on Dec 14."],
+  note:"No rubric in the files."},
+ {subject:"CFE", title:"Missed midterm exam (make-up)", src:"Your message", due:"Ask the teacher",
+  bullets:["Missed. Ask the teacher about a make-up exam."]},
+ {subject:"Multimedia (for friends)", title:"Multimedia tasks", src:"Baklaaags.pdf", due:"Dec 11 to 14",
+  bullets:["Prelims: podcast script and video (individual).","Podcast group script.","Podcast Task 1: watch Dani's podcast video and answer the PPT questions.","Story for Josh (format in the group chat).","Film analysis (Google Doc).","Final project: film, screenplay and narrative."],
+  note:"No rubric in the files. Kept for your friends."},
+ {subject:"Station Management", title:"Screen recording of own reporting", src:"Your message", due:"Not stated",
+  bullets:["Required by the instructor: screen-record your own reporting."]},
+ {subject:"FIL 102", title:"INC grade", src:"Your message", due:"Talk to the teacher",
+  bullets:["Incomplete (INC) grade. Talk to the teacher about what's needed to complete it."]},
+ {subject:"CFE", title:"Brown booklet", src:"Your message", due:"Dec 14",
+  bullets:["Includes 3 religious involvements."]}
+];
+
+
+
+function renderInstr(){
+  const q = document.getElementById("iq").value.trim().toLowerCase();
+  const box = document.getElementById("instrList");
+  box.textContent = "";
+  const list = INSTR.filter(x => !q || (x.title + " " + x.subject + " " + x.src + " " + x.bullets.join(" ") + " " + (x.rubric || "")).toLowerCase().includes(q));
+  if(!list.length){ box.appendChild(el("div", "empty", "No instructions match that search.")); return; }
+  list.forEach(x => {
+    const c = el("div", "icard");
+    c.style.setProperty("--c", SUBJECTS[x.subject].c);
+    c.appendChild(el("h3", "", x.subject + ": " + x.title));
+    c.appendChild(el("div", "meta", "Source: " + x.src));
+    c.appendChild(el("div", "due-line", "Due: " + x.due));
+    const det = document.createElement("details"); det.open = true;
+    det.appendChild(el("summary", "", "Instructions (" + x.bullets.length + ")"));
+    const ul = el("ul");
+    x.bullets.forEach(b => ul.appendChild(el("li", "", b)));
+    det.appendChild(ul);
+    c.appendChild(det);
+    if(x.rubric) c.appendChild(el("div", "rubric", "Criteria: " + x.rubric));
+    if(x.note) c.appendChild(el("div", "note-box", "Note: " + x.note));
+    box.appendChild(c);
+  });
+}
+document.getElementById("iq").oninput = renderInstr;
+
+/* ---------- Routing: #arthea, #tristan, #josh, #febbie, #zizi, #instructions, or the main page ---------- */
+function show(view){
+  document.getElementById("homeView").hidden = view !== "home";
+  document.getElementById("personView").hidden = view !== "person";
+  document.getElementById("instrView").hidden = view !== "instr";
+}
+function route(){
+  const h = location.hash.replace("#", "");
+  if(personObj(h)){
+    curPerson = h;
+    activeSubjects.clear();
+    show("person");
+    renderPerson();
+  } else if(h === "instructions"){
+    show("instr");
+    renderInstr();
+  } else {
+    curPerson = null;
+    document.title = "Finals Tracker: Dec 9 to 16";
+    show("home");
+    renderHome();
+  }
+  window.scrollTo({top:0});
+}
+window.addEventListener("hashchange", route);
+
+function render(){
+  const h = location.hash.replace("#", "");
+  if(personObj(h)) renderPerson();
+  else if(h === "instructions") renderInstr();
+  else renderHome();
+}
+
+/* ---------- Loading and shared saving ---------- */
+function loadLocal(){
+  try { overrides = JSON.parse(localStorage.getItem("collabOverrides") || "{}") || {}; } catch(e){ overrides = {}; }
+}
+async function connect(){
+  let api = null;
+  try { api = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch(e){ api = null; }
+  if(!api){
+    loadLocal();
+    note("Shared saving is not available right now, so your changes stay in this browser only.");
+    render();
+    return;
+  }
+  db = api;
+  try {
+    db.collection("status").onSnapshot(snap => {
+      const next = {};
+      (snap.docs || []).forEach(d => {
+        const v = d.data ? d.data() : null;
+        if(v && STATUSES.includes(v.status)) next[d.id] = v.status;
+      });
+      overrides = next;
+      note("");
+      render();
+    });
+  } catch(e){
+    note("Could not connect to shared saving. Changes may not be saved for others.");
+  }
+}
+
+/* ---- Christmas lights ---- */
+(function lights(){
+  const box = document.getElementById("lights");
+  const colors = ["#ff4d4d","#ffd23f","#4ade80","#60a5fa","#f472b6"];
+  const n = Math.max(12, Math.floor(innerWidth / 56));
+  for(let i = 0; i < n; i++){
+    const b = document.createElement("span");
+    b.className = "bulb";
+    b.style.left = (i / (n - 1) * 100) + "%";
+    b.style.background = colors[i % colors.length];
+    b.style.color = colors[i % colors.length];
+    b.style.animationDelay = ((i * 0.37) % 1.8) + "s";
+    box.appendChild(b);
+  }
+})();
+
+/* ---- Snow ---- */
+(function snow(){
+  const c = document.getElementById("snow");
+  if(!c) return;
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ c.remove(); return; }
+  const ctx = c.getContext("2d");
+  let w = 0, h = 0, flakes = [];
+  function init(){
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    const count = Math.min(140, Math.floor(w / 10));
+    flakes = Array.from({length: count}, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.8,
+      s: 0.5 + Math.random() * 1.2, d: 0.2 + Math.random() * 0.8, t: Math.random() * 6.28
+    }));
+  }
+  function frame(){
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    for(const f of flakes){
+      f.t += 0.012; f.y += f.s; f.x += Math.sin(f.t) * f.d;
+      if(f.y > h + 6){ f.y = -6; f.x = Math.random() * w; }
+      if(f.x < -6) f.x = w + 6;
+      if(f.x > w + 6) f.x = -6;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener("resize", init);
+  init(); frame();
+})();
+
+/* ---- Sparkles where you click (not on buttons or fields) ---- */
+document.addEventListener("click", e => {
+  if(e.target.closest && e.target.closest("button, input, select, a, textarea")) return;
+  const colors = ["#ffd23f","#ff5a5a","#7ee39a","#ffffff"];
+  for(let i = 0; i < 12; i++){
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = "✦";
+    s.style.left = e.clientX + "px";
+    s.style.top = e.clientY + "px";
+    s.style.color = colors[i % colors.length];
+    const a = Math.random() * 6.2832, d = 30 + Math.random() * 60;
+    s.style.setProperty("--dx", (Math.cos(a) * d).toFixed(1) + "px");
+    s.style.setProperty("--dy", (Math.sin(a) * d).toFixed(1) + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 950);
+  }
+});
+
+/* ---- 3D tilt on the classmate cards ---- */
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest ? e.target.closest(".pcard") : null;
+  document.querySelectorAll(".pcard").forEach(c => { if(c !== t) c.style.transform = ""; });
+  if(!t) return;
+  const r = t.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  t.style.transform = "perspective(700px) rotateX(" + (-y * 10).toFixed(2) + "deg) rotateY(" + (x * 12).toFixed(2) + "deg) translateY(-3px)";
+});
+
+/* ---- A cat that floats like a Blu-ray disc: steady drift, spins, changes colour at each edge ---- */
+(function bouncer(){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cat = document.createElement("img");
+  cat.src = "cat.jpg";
+  cat.alt = "";
+  cat.className = "bouncer";
+  cat.draggable = false;
+  document.body.appendChild(cat);
+  const size = innerWidth < 560 ? 96 : 130;
+  const maxSpeed = 10;
+  let x = 40, y = 160, vx = 2.6, vy = 1.9, spin = 0, hue = 0;
+  function step(){
+    const W = innerWidth, H = innerHeight;
+    x += vx; y += vy; spin += 1.2;
+    let hit = false;
+    if(x <= 0){ x = 0; vx = Math.abs(vx); hit = true; }
+    if(x + size >= W){ x = W - size; vx = -Math.abs(vx); hit = true; }
+    if(y <= 0){ y = 0; vy = Math.abs(vy); hit = true; }
+    if(y + size >= H){ y = H - size; vy = -Math.abs(vy); hit = true; }
+    if(hit){ hue = (hue + 60) % 360; }
+    cat.style.filter = "hue-rotate(" + hue + "deg) saturate(1.2)";
+    cat.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + spin.toFixed(1) + "deg)";
+    requestAnimationFrame(step);
+  }
+  cat.addEventListener("click", () => {
+    const sp = Math.hypot(vx, vy);
+    const next = Math.min(maxSpeed, sp * 1.3);
+    const k = next / (sp || 1);
+    vx *= k; vy *= k;
+  });
+  step();
+})();
+
+/* ---- The cat wiggles when clicked ---- */
+const meme = document.querySelector(".meme");
+if(meme){
+  meme.addEventListener("click", () => meme.classList.add("wiggle"));
+  meme.addEventListener("animationend", () => meme.classList.remove("wiggle"));
+}
+
+/* ---- Section cards fade in on first load only ---- */
+(function intro(){
+  const hc = document.getElementById("homeCards");
+  if(!hc) return;
+  hc.classList.add("intro");
+  setTimeout(() => hc.classList.remove("intro"), 1600);
+})();
+
+updateXmas();
+setInterval(updateXmas, 1000);
+route();
+connect();
+</script>
+</body>
+</html>
