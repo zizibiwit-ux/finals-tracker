@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finals Tracker: Dec 9 to 16</title>
+<meta name="claude:search" content="Colorful interactive school activity tracker for December 2026. Check off tasks, filter by subject and priority, search, sort by deadline, and see countdowns to each due date. Grouped by subject with priority badges and progress bar.">
+<style>
+  :root { --bg:#eef6f0; --card:#ffffff; --ink:#1b2a1f; --muted:#5b6b5f; --line:#d9ebdc; }
+  main { background:#ffffff; border-radius:18px 18px 0 0; margin-top:-14px; position:relative; min-height:70vh; }
+  main .controls { background:#ffffff; }
+  button, select, input { cursor:pointer; }
+  .xmas { background:#2a6144; color:#ffb3b3; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px; font-weight:600; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .xmas { font-size:2rem; padding:18px 22px; }
+  .xmas b { font-size:3.6rem; line-height:1; color:#b8f5c6; }
+  .xmas span.tree { font-size:3rem; }
+  .joke { margin:10px 0 0; font-size:1rem; font-style:italic; opacity:.95; }
+  .dl { font:inherit; font-size:.85rem; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); width:fit-content; }
+  .del { color:#9e1218; font-size:.8rem; padding:5px 10px; align-self:flex-start; }
+  .xmas span.tree { font-size:1.6rem; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background:#9b1c24; color:#fff; padding:28px 20px 22px; }
+  header h1 { margin:0 0 6px; font-size:1.7rem; }
+  header p { margin:0; opacity:.92; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .stat { background:rgba(255,255,255,.18); border-radius:14px; padding:10px 14px; min-width:110px; }
+  .stat b { display:block; font-size:1.4rem; }
+  .progress { height:12px; background:rgba(255,255,255,.3); border-radius:99px; margin-top:16px; overflow:hidden; }
+  .progress > div { height:100%; width:0; background:#fff; border-radius:99px; transition:width .4s ease; }
+  main { max-width:960px; margin:0 auto; padding:18px 16px 60px; }
+  .controls { position:sticky; top:0; background:var(--bg); padding:12px 0 10px; z-index:5; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  input[type=search], select { padding:9px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; background:var(--card); color:var(--ink); }
+  input[type=search] { flex:1; min-width:180px; }
+  .chip { border:none; padding:7px 13px; border-radius:99px; font:inherit; font-size:.88rem; cursor:pointer; color:#fff; opacity:.45; transition:opacity .2s, transform .15s; }
+  .chip.on { opacity:1; }
+  .chip:hover { transform:translateY(-1px); }
+  .chip.all { background:#2e7d4f; }
+  button.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font:inherit; cursor:pointer; }
+  button.ghost:hover { border-color:#7fd19a; }
+  section.subject { margin-top:22px; }
+  section.subject h2 { display:flex; align-items:center; gap:10px; font-size:1.15rem; margin:0 0 10px; }
+  .dot { width:14px; height:14px; border-radius:50%; display:inline-block; }
+  .count { font-size:.8rem; color:var(--muted); font-weight:normal; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:16px; padding:14px 14px 12px; border-left:6px solid var(--c); box-shadow:0 2px 10px rgba(60,40,140,.07); display:flex; flex-direction:column; gap:8px; transition:transform .15s, box-shadow .15s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(60,40,140,.13); }
+  .card.done { opacity:.6; }
+  .card.done .title { text-decoration:line-through; }
+  .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .title { font-weight:600; line-height:1.3; }
+  .check { width:22px; height:22px; accent-color:#6a5cff; cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; }
+  .badge { font-size:.72rem; padding:3px 9px; border-radius:99px; font-weight:600; color:#fff; }
+  .pri-Urgent { background:#b3262e; } .pri-High { background:#c8383f; } .pri-Medium { background:#a8861a; color:#fff7d6; } .pri-Low { background:#3a8a5c; } .pri-Done { background:#2f8f4e; }
+  .due { font-size:.8rem; font-weight:600; }
+  .due.over { color:#ffa0a8; } .due.soon { color:#ffd08a; } .due.ok { color:#a8f0bd; } .due.none { color:var(--muted); font-weight:normal; }
+  .notes { font-size:.84rem; color:var(--muted); }
+  .src { font-size:.74rem; color:var(--muted); }
+  select.status { font-size:.85rem; padding:6px 8px; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  .tabs { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .tab { background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:99px; padding:8px 16px; font:inherit; cursor:pointer; }
+  .tab.on { background:#f3fbf5; color:#1d4d33; font-weight:600; }
+  .icard { background:var(--card); border-radius:16px; padding:14px 16px; border-left:6px solid var(--c); box-shadow:0 2px 10px rgba(60,40,140,.07); margin-bottom:12px; }
+  .icard h3 { margin:0 0 6px; font-size:1.02rem; }
+  .icard .meta { font-size:.8rem; color:var(--muted); margin-bottom:6px; }
+  .icard .due-line { font-size:.85rem; font-weight:600; margin-bottom:6px; }
+  .icard details summary { cursor:pointer; font-weight:600; color:var(--muted); margin:6px 0; }
+  .icard ul { margin:6px 0 0; padding-left:20px; font-size:.9rem; line-height:1.45; }
+  .rubric { background:#eef7f0; border-radius:10px; padding:8px 10px; font-size:.85rem; margin-top:8px; }
+  .note-box { background:#fff4e0; border-radius:10px; padding:8px 10px; font-size:.85rem; margin-top:8px; color:#6b3d00; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; margin-top:30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="xmas"><span class="tree">🎄</span><span id="xmasLine">--</span></div>
+  <div class="joke" id="pageJoke">Baka hindi lang Christmas balls ang sasabit ngayong Pasko. 😅</div>
+  <h1 style="margin-top:18px" id="pageTitle">Finals Tracker</h1>
+  <p id="pageSub">(with my missed midterms exam huhu) Dec 9 to 16, 2026. Tap a card to tick it off.</p>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b>Activities</div>
+    <div class="stat"><b id="sDone">0</b>Done</div>
+    <div class="stat"><b id="sUrgent">0</b>Urgent</div>
+    <div class="stat"><b id="sWeek">0</b>Due in 3 days</div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="tabs">
+    <button class="tab on" id="tabTasks">Tasks</button>
+    <button class="tab" id="tabInstr">Instructions and criteria</button>
+  </div>
+</header>
+
+<main id="tasksView">
+  <div class="controls">
+    <div class="row">
+      <input id="q" type="search" placeholder="Search activities, notes or sources...">
+      <select id="pri">
+        <option value="">All priorities</option>
+        <option>Urgent</option><option>High</option><option>Medium</option><option>Low</option><option>Done</option>
+      </select>
+      <select id="sort">
+        <option value="subject">Group by subject</option>
+        <option value="date">Sort by deadline</option>
+      </select>
+      <button class="ghost" id="reset">Reset</button>
+    </div>
+    <div class="row" id="chips"></div>
+  </div>
+  <div id="board"></div>
+  <footer>Your changes save in this browser. Countdowns update each day.</footer>
+</main>
+
+<main id="instrView" hidden>
+  <div class="controls">
+    <div class="row">
+      <input id="iq" type="search" placeholder="Search instructions, criteria or source files...">
+    </div>
+  </div>
+  <div id="instrList"></div>
+  <footer>Sources are the files and screenshots you sent. Quoted points are summaries; check the original for exact wording.</footer>
+</main>
+
+<script>
+window.addEventListener("error", function(e){
+  const b = document.createElement("div");
+  b.style.cssText = "background:#fff;color:#b00020;padding:8px 12px;font:14px system-ui";
+  b.textContent = "Something went wrong: " + e.message;
+  document.body.prepend(b);
+});
+const SUBJECTS = {
+  "Broadcasting":            { c:"#b3262e" },
+  "Communication Research":  { c:"#2e7d4f" },
+  "Typography and Layout":   { c:"#c8383f" },
+  "JPP (Feature Writing)":   { c:"#3f8f63" },
+  "CFE":                     { c:"#8e2a33" },
+  "Social Media":            { c:"#4fa37a" },
+  "Station Management":      { c:"#8a2a2a" },
+  "FIL 102":                 { c:"#256b47" },
+  "Not stated":              { c:"#7a8088" },
+  "Multimedia (for friends)":{ c:"#c2406a" }
+};
+const PRI_COLOR = { Urgent:"#ff3b5c", High:"#ff8a3d", Medium:"#f5b700", Low:"#20b2a6", Done:"#34c759" };
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+
+// [id, subject, priority, activity, type, status, deadline, notes, source]
+const DATA = [
+ [1,"Broadcasting","Urgent","Activity 1 (TRUE/FALSE on MTRCB and NTC)","Quiz","Missed","2026-12-10","Missed; send it","Canva deck, slide 11"],
+ [2,"Broadcasting","Urgent","Essay (MTRCB and NTC, 2 questions)","Essay","Missed","2026-12-10","Missed; send it","Canva deck, slide 12"],
+ [3,"Broadcasting","High","MOJO News Report: Sara Duterte impeachment testimony","Performance task","Extended","2026-12-16","On-scene report (3 to 5 min), vertical (60 to 90 s), behind-the-scenes (5 to 10 items)","FINAL-PROJECT_1.pdf"],
+ [4,"Broadcasting","Urgent","Midterm Performance Task: Design Your Own Radio Program","Performance task","Last chance","2026-12-15","Draft has format, title and Nueva Vizcaya audience; UGT justification blank","Midterms-Performance-Task.docx"],
+ [5,"Broadcasting","High","Quiz 2 (Scheduling, Audience Analysis and Engagement)","Quiz","Next","2026-12-15","Slides 41 to 44 of the audience analysis deck","Impact Inc quiz deck"],
+ [6,"Broadcasting","Medium","Class Activity: The Newsroom Challenge","Activity","To do","2026-12-15","Status not confirmed","Class Activity and Rubric slides"],
+ [7,"Communication Research","High","Review of literature: 10 scholarly studies","Final project","To do","2026-12-12","Peer-reviewed, 2021 to 2026 preferred","FINAL-PROJECT.pdf, Parts 2 and 3"],
+ [8,"Communication Research","High","Simulacrum sheet: one row per study","Output","To do","2026-12-12","Write in your own words, do not copy-paste","Simulacrum_Task-Sample.xlsx"],
+ [9,"Communication Research","Medium","Comparative analysis and conclusion","Final project","To do","2026-12-15","","FINAL-PROJECT.pdf, Parts 3 and 4"],
+ [10,"Typography and Layout","High","Final project proposal (send first)","Proposal","To do","2026-12-13","Partners listed as Zizi and Josh","Typography proposal screenshots"],
+ [11,"Typography and Layout","High","Final project plan (printed): storybook, magazine or newspaper","Final project","To do","2026-12-14","Eight required parts; submit before class ends","Typography proposal screenshots"],
+ [12,"JPP (Feature Writing)","Urgent","Travelogue feature: draft first","Output","To do","2026-12-11","Draft comes before the final","Baklaaags.pdf"],
+ [13,"JPP (Feature Writing)","High","Travelogue feature: final","Output","To do","2026-12-11","","Baklaaags.pdf"],
+ [14,"JPP (Feature Writing)","Done","10 news articles on current events","Output","Done","","","No file"],
+ [15,"CFE","High","Midterm exam (make-up)","Exam","Missed","2026-12-14","Ask the teacher about a make-up exam","No file"],
+ [16,"CFE","High","Advocacy video (3 to 5 min) and presentation","Final project","To do","2026-12-14","","Baklaaags.pdf"],
+ [17,"Social Media","High","SMART objectives for social media campaign","Output","To do","2026-12-10","Pick a product, advocacy or campaign; submit at next meeting","Activity slide, page 33"],
+ [18,"Station Management","High","Screen recording of own reporting","Requirement","To do","2026-12-15","Required by instructor","No file"],
+ [19,"FIL 102","Urgent","FIL 102 incomplete (INC) grade","Grade concern","To do","2026-12-10","Talk to the teacher about completing the requirements","No file"],
+ [20,"Not stated","High","Brown booklet with 3 religious involvements","Requirement","To do","2026-12-14","Complete the booklet and submit it","No file"],
+ [21,"Multimedia (for friends)","High","Prelims: podcast script and video (individual)","Output","To do","2026-12-11","","Baklaaags.pdf"],
+ [22,"Multimedia (for friends)","Medium","Podcast Task 1: watch Dani's podcast video, answer PPT questions","Task","To do","2026-12-11","","Baklaaags.pdf"],
+ [23,"Multimedia (for friends)","Medium","Story for Josh (format in group chat)","Task","To do","2026-12-11","","Group chat"],
+ [24,"Multimedia (for friends)","Medium","Film analysis (Google Doc)","Task","To do","2026-12-11","","Baklaaags.pdf"],
+ [25,"Multimedia (for friends)","Medium","Podcast group script","Output","To do","2026-12-12","","Baklaaags.pdf"],
+ [26,"Multimedia (for friends)","Low","Final project film","Final project","To do","2026-12-14","","Baklaaags.pdf"],
+ [27,"Multimedia (for friends)","Low","Final project screenplay","Final project","To do","2026-12-14","","Baklaaags.pdf"],
+ [28,"Multimedia (for friends)","Low","Final project narrative","Final project","To do","2026-12-14","","Baklaaags.pdf"]
+];
+const STATUSES = ["To do","Next","Last chance","Extended","Missed","In progress","Done"];
+
+// saved state: { id: {status, done} }
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem("trackerState") || "{}"); } catch(e) { saved = {}; }
+const items = DATA.map(d => {
+  const s = saved[d[0]] || {};
+  return { id:d[0], subject:d[1], pri:d[2], activity:d[3], type:d[4], status: s.status || d[5], deadline:d[6], notes:d[7], src:d[8] };
+});
+function persist(){ try { localStorage.setItem("trackerState", JSON.stringify(Object.fromEntries(items.map(i=>[i.id,{status:i.status}])))); } catch(e){} }
+
+let activeSubjects = new Set();
+const qEl = document.getElementById("q"), priEl = document.getElementById("pri"), sortEl = document.getElementById("sort");
+
+function daysLeft(iso){
+  if(!iso) return null;
+  const d = new Date(iso + "T00:00:00");
+  return Math.round((d - TODAY) / 86400000);
+}
+function dueText(it){
+  if(it.status === "Done") return {cls:"ok", txt:"Finished"};
+  const n = daysLeft(it.deadline);
+  if(n === null) return {cls:"none", txt:"No deadline yet"};
+  if(n < 0) return {cls:"over", txt:"Overdue by " + (-n) + " day" + (n===-1?"":"s")};
+  if(n === 0) return {cls:"soon", txt:"Due today"};
+  if(n <= 3) return {cls:"soon", txt:"Due in " + n + " day" + (n===1?"":"s")};
+  return {cls:"ok", txt:"Due " + new Date(it.deadline+"T00:00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric"})};
+}
+
+function buildChips(){
+  const wrap = document.getElementById("chips");
+  wrap.innerHTML = "";
+  const all = document.createElement("button");
+  all.className = "chip all" + (activeSubjects.size===0 ? " on" : "");
+  all.textContent = "All subjects";
+  all.onclick = () => { activeSubjects.clear(); render(); };
+  wrap.appendChild(all);
+  Object.keys(SUBJECTS).forEach(name => {
+    const b = document.createElement("button");
+    b.className = "chip" + (activeSubjects.has(name) ? " on" : "");
+    b.style.background = SUBJECTS[name].c;
+    b.textContent = name;
+    b.onclick = () => { activeSubjects.has(name) ? activeSubjects.delete(name) : activeSubjects.add(name); render(); };
+    wrap.appendChild(b);
+  });
+}
+
+function visible(){
+  const q = qEl.value.trim().toLowerCase();
+  return items.filter(it => {
+    if(activeSubjects.size && !activeSubjects.has(it.subject)) return false;
+    if(priEl.value && it.pri !== priEl.value) return false;
+    if(q && !(it.activity+" "+it.notes+" "+it.src+" "+it.subject+" "+it.type).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function card(it){
+  const el = document.createElement("div");
+  const isDone = it.status === "Done";
+  el.className = "card" + (isDone ? " done" : "");
+  el.style.setProperty("--c", SUBJECTS[it.subject].c);
+  const due = dueText(it);
+  const statusOpts = STATUSES.map(s => `<option${s===it.status?" selected":""}>${s}</option>`).join("");
+  el.innerHTML = `
+    <div class="top">
+      <div class="title"></div>
+      <input type="checkbox" class="check" ${isDone?"checked":""} title="Mark done">
+    </div>
+    <div class="badges">
+      <span class="badge pri-${it.pri}">${it.pri}</span>
+      <span class="badge" style="background:#e6f2ea;color:#1d4d33">${it.type}</span>
+    </div>
+    <div class="due ${due.cls}">${due.txt}</div>
+    ${it.notes ? `<div class="notes"></div>` : ""}
+    <div class="src">Source: <span></span></div>
+    <select class="status">${statusOpts}</select>`;
+  el.querySelector(".title").textContent = it.activity;
+  if(it.notes) el.querySelector(".notes").textContent = it.notes;
+  el.querySelector(".src span").textContent = it.src;
+  el.querySelector(".check").onchange = (e) => {
+    it.status = e.target.checked ? "Done" : "To do";
+    persist(); render();
+  };
+  el.querySelector(".status").onchange = (e) => {
+    it.status = e.target.value; persist(); render();
+  };
+  return el;
+}
+
+function render(){
+  buildChips();
+  const list = visible();
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  if(!list.length){ board.innerHTML = '<div class="empty">Nothing matches. Try clearing a filter.</div>'; }
+  if(sortEl.value === "date"){
+    const sorted = [...list].sort((a,b)=>{
+      const da = a.deadline || "9999", db = b.deadline || "9999";
+      if(da !== db) return da < db ? -1 : 1;
+      return ["Urgent","High","Medium","Low","Done"].indexOf(a.pri) - ["Urgent","High","Medium","Low","Done"].indexOf(b.pri);
+    });
+    const grid = document.createElement("div"); grid.className = "grid";
+    sorted.forEach(it => grid.appendChild(card(it)));
+    board.appendChild(grid);
+  } else {
+    Object.keys(SUBJECTS).forEach(name => {
+      const group = list.filter(i => i.subject === name);
+      if(!group.length) return;
+      const sec = document.createElement("section"); sec.className = "subject";
+      const doneCount = group.filter(i=>i.status==="Done").length;
+      sec.innerHTML = `<h2><span class="dot" style="background:${SUBJECTS[name].c}"></span>${name} <span class="count">${doneCount}/${group.length} done</span></h2>`;
+      const grid = document.createElement("div"); grid.className = "grid";
+      group.forEach(it => grid.appendChild(card(it)));
+      sec.appendChild(grid); board.appendChild(sec);
+    });
+  }
+  updateStats();
+}
+
+function updateXmas(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  let t = new Date(now.getFullYear(), 11, 25);
+  if(t < now) t = new Date(now.getFullYear()+1, 11, 25);
+  const n = Math.round((t - now) / 86400000);
+  document.getElementById("xmasLine").innerHTML = n === 0 ? "Merry Christmas! 🎁" : `<b>${n}</b> ${n === 1 ? "day" : "days"} until Christmas`;
+}
+function updateStats(){
+  updateXmas();
+  const total = items.length;
+  const done = items.filter(i=>i.status==="Done").length;
+  const urgent = items.filter(i=>i.pri==="Urgent" && i.status!=="Done").length;
+  const week = items.filter(i=>{ if(i.status==="Done") return false; const n=daysLeft(i.deadline); return n!==null && n>=0 && n<=3; }).length;
+  document.getElementById("sTotal").textContent = total;
+  document.getElementById("sDone").textContent = done;
+  document.getElementById("sUrgent").textContent = urgent;
+  document.getElementById("sWeek").textContent = week;
+  document.getElementById("bar").style.width = Math.round(done/total*100) + "%";
+}
+
+qEl.oninput = render; priEl.onchange = render; sortEl.onchange = render;
+document.getElementById("reset").onclick = () => {
+  activeSubjects.clear(); qEl.value = ""; priEl.value = ""; sortEl.value = "subject";
+  items.forEach(i => { i.status = DATA.find(d=>d[0]===i.id)[5]; });
+  persist(); render();
+};
+
+// ---- Instructions and criteria ----
+const INSTR = [
+ {subject:"Broadcasting", title:"MOJO News Report: Sara Duterte impeachment testimony", src:"FINAL-PROJECT_1.pdf (MOJO instructions and grading rubric); your Broadcasting message", due:"Extended to Dec 16 (the original Dec 4 coverage date has passed)",
+  bullets:["Individual or group. Use a smartphone as the main recording and production device.","Gather information from credible news organizations, official statements, court documents and verified sources.","Prepare a news angle, monitor the proceedings, and document significant developments.","All footage, interviews, narration and graphics must be original or properly credited.","Output 1: on-scene report, 3 to 5 min, 16:9, shot on campus, with reporter intro, narration, footage, interviews or verified statements, and closing.","Output 2: vertical news update, 60 to 90 s, 9:16, for Reels, TikTok or Shorts, covering one major development.","Output 3: 5 to 10 original photos or short clips of preparation and production, with captions and photo credits."],
+  rubric:"News gathering and accuracy 20 · Writing and delivery 15 · MoJo techniques 15 · Video and audio quality 15 · Interviews and sources 10 · Editing and visual storytelling 10 · Ethics, fairness and balance 10 · Creativity and presentation 5 = 100",
+  note:"Your message said to cover the listed events if you missed UWeek coverage, but those events aren't in the files. The event you named is Sara Duterte's testimony."},
+ {subject:"Broadcasting", title:"Class Activity: The Newsroom Challenge", src:"Screenshots: 'Class Activity: The Newsroom Challenge' and 'Activity Rubric and Processing' slides", due:"No date on the slides",
+  bullets:["Scenario: a strong Super El Niño surge in Northern Luzon including Nueva Vizcaya, heat index 50°C. Classes are suspended. A social media post claims two deaths and several heat illnesses, with no official confirmation.","Task 1: identify the news values in the situation.","Task 2: name at least five sources you would contact.","Task 3: separate confirmed information from unverified claims.","Task 4: write a 30 to 45 second broadcast script and deliver it.","Guide questions: why the alleged deaths shouldn't be reported as confirmed; what harm an incorrect casualty report could cause; how to balance the public's right to know with avoiding panic; which credible sources to approach if officials don't respond; how to balance speed and accuracy in emergency reporting."],
+  rubric:"Accuracy and verification 15 · Completeness 10 · Clarity and organization 10 · Delivery and presentation 10 · Ethical judgment 5 = 50"},
+ {subject:"Broadcasting", title:"Activity 1: TRUE or FALSE", src:"Screenshot: Broadcasting Canva deck, slide 11", due:"Missed (backlog)",
+  bullets:["Write TRUE if the statement is correct, FALSE if wrong.","10 statements about MTRCB (content review, ratings, fines) and NTC (licenses, transmitters, technical signal)."]},
+ {subject:"Broadcasting", title:"Essay", src:"Screenshot: Broadcasting Canva deck, slide 12", due:"Missed (backlog)",
+  bullets:["As a multimedia student, what will happen to Philippine television if there is no MTRCB and NTC? Explain your answer.","If a noontime show airs obscene language at 12 noon, which agency should act and what action can it take? Explain."]},
+ {subject:"Broadcasting", title:"Quiz 2: Scheduling, Audience Analysis and Engagement", src:"Screenshots: Impact Inc quiz deck, slides 42 to 44", due:"Next (per your note)",
+  bullets:["10 items on dayparting, tentpole and block programming, audience analysis dimensions, digital analytics, and cross-platform and community engagement.","Items 9 and 10 are TRUE or FALSE."]},
+ {subject:"Broadcasting", title:"Midterm Performance Task: Design Your Own Radio Program", src:"Midterms-Performance-Task.docx; screenshot: 'Performance Task: Design your own Radio Program' slide", due:"Last chance (per your message)",
+  bullets:["Choose a specific audience, such as college students, farmers, commuters, senior citizens, or rural residents.","Develop: program title and target audience; program objectives; audience needs the program addresses; program format (news, talk show, music, public service, or a combination); a 3 to 5 minute sample radio segment; and an explanation of how the program applies Uses and Gratifications Theory.","Your draft already has a News and Affairs format, the Veritas Issues and News title, a Nueva Vizcaya audience and a 7:30 to 9:00 AM slot. The UGT justification is still blank."]},
+ {subject:"Communication Research", title:"Final Project: review of 10 studies", src:"FINAL-PROJECT.pdf (Communication Research)", due:"Not stated in the file",
+  bullets:["Choose one communication topic and review at least 10 studies: peer-reviewed articles, theses or dissertations, 2021 to 2026 preferred.","For each study, give the authors and year, title, research problem, objectives, methodology, major findings, discussion, and conclusion.","Identify at least three common research problems across the studies, which studies address each, and whether their findings agree.","Compare methodologies: design (quantitative, qualitative or mixed), approach, participants, and sampling.","Examine results, similarities, differences, limitations and research gaps, and end with an evidence-based conclusion.","No blogs, opinion pieces, Wikipedia or unverifiable sources. Include complete citations and DOIs or links."],
+  note:"I only read the first part of this PDF. Check its last page for the rubric."},
+ {subject:"Communication Research", title:"Simulacrum sheet", src:"Simulacrum_Task-Sample.xlsx (sample entry); your message", due:"Not stated",
+  bullets:["One row per study: source authors, copyright, title, abstract, problems and objectives, methodology, results, conclusion and recommendation, and APA reference.","Use the sample entry as a model, but understand each study and write the row in your own words. Don't copy-paste."]},
+ {subject:"Typography and Layout", title:"Final Project: initial planning and proposal", src:"Screenshots of the Typography proposal (pages 1 and 2); your Typography message", due:"Dec 14 (printed). Send the proposal first.",
+  bullets:["Choose ONE format: magazine (40 pages), children's big storybook (16 pages), or newspaper (8 pages).","Required parts: 1) title and publication type; 2) concept and rationale; 3) target audience; 4) at least three objectives; 5) page-by-page outline; 6) visual direction (palette, fonts, layout, illustration or photo style, icons and graphics); 7) at least two preliminary layout sketches; 8) production plan (tools, content sources, steps).","Submit a neatly organized document or presentation, use visual references, and be ready to explain it in class. Submit before class ends."],
+  rubric:"Concept and creativity 15 · Target audience and objectives 10 · Content organization and page planning 25 · Typography and visual design 20 · Preliminary layout sketches 15 · Feasibility and production plan 10 · Organization and presentation 5 = 100",
+  note:"Your message says 'magazine 30 to 40 articles', but the proposal says 40 pages. Confirm which one applies."},
+ {subject:"Social Media", title:"SMART objectives for social media campaign", src:"Screenshot: Activity slide, page 33", due:"Submit at next meeting",
+  bullets:["Choose a product, an advocacy, or anything you want to campaign for.","Set SMART objectives (Specific, Measurable, Achievable, Relevant, Time-bound) for your social media campaign.","Submit them at the next meeting."]},
+ {subject:"JPP (Feature Writing)", title:"Travelogue feature article", src:"Baklaaags.pdf; your JPP message", due:"Dec 11",
+  bullets:["Feature article on your chosen travelogue topic.","Send a draft first, then the final.","10 news articles on current events: done."],
+  note:"No rubric in the files."},
+ {subject:"CFE", title:"Advocacy video and presentation", src:"Baklaaags.pdf", due:"Dec 14",
+  bullets:["3 to 5 minute advocacy video.","Deadline and presentation on Dec 14."],
+  note:"No rubric in the files."},
+ {subject:"CFE", title:"Missed midterm exam (make-up)", src:"Your message", due:"Ask the teacher",
+  bullets:["Missed. Ask the teacher about a make-up exam."]},
+ {subject:"Multimedia (for friends)", title:"Multimedia tasks", src:"Baklaaags.pdf", due:"Dec 11 to 14",
+  bullets:["Prelims: podcast script and video (individual).","Podcast group script.","Podcast Task 1: watch Dani's podcast video and answer the PPT questions.","Story for Josh (format in the group chat).","Film analysis (Google Doc).","Final project: film, screenplay and narrative."],
+  note:"No rubric in the files. Kept for your friends."},
+ {subject:"Station Management", title:"Screen recording of own reporting", src:"Your message", due:"Not stated",
+  bullets:["Required by the instructor: screen-record your own reporting."]},
+ {subject:"FIL 102", title:"INC grade", src:"Your message", due:"Talk to the teacher",
+  bullets:["Incomplete (INC) grade. Talk to the teacher about what's needed to complete it."]},
+ {subject:"Not stated", title:"Brown booklet", src:"Your message", due:"Dec 14",
+  bullets:["Includes 3 religious involvements."]}
+];
+
+function renderInstr(){
+  const q = document.getElementById("iq").value.trim().toLowerCase();
+  const box = document.getElementById("instrList");
+  box.innerHTML = "";
+  const list = INSTR.filter(x => !q || (x.title+" "+x.subject+" "+x.src+" "+x.bullets.join(" ")+" "+(x.rubric||"")).toLowerCase().includes(q));
+  if(!list.length){ box.innerHTML = '<div class="empty">No instructions match that search.</div>'; return; }
+  list.forEach(x => {
+    const el = document.createElement("div");
+    el.className = "icard";
+    el.style.setProperty("--c", SUBJECTS[x.subject].c);
+    const h = document.createElement("h3"); h.textContent = x.subject + ": " + x.title;
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = "Source: " + x.src;
+    const d = document.createElement("div"); d.className = "due-line"; d.textContent = "Due: " + x.due;
+    const det = document.createElement("details"); det.open = true;
+    const s = document.createElement("summary"); s.textContent = "Instructions (" + x.bullets.length + ")";
+    const ul = document.createElement("ul");
+    x.bullets.forEach(b => { const li = document.createElement("li"); li.textContent = b; ul.appendChild(li); });
+    det.appendChild(s); det.appendChild(ul);
+    el.appendChild(h); el.appendChild(m); el.appendChild(d); el.appendChild(det);
+    if(x.rubric){ const r = document.createElement("div"); r.className = "rubric"; r.textContent = "Criteria: " + x.rubric; el.appendChild(r); }
+    if(x.note){ const n = document.createElement("div"); n.className = "note-box"; n.textContent = "Note: " + x.note; el.appendChild(n); }
+    box.appendChild(el);
+  });
+}
+
+function showTab(which){
+  const isInstr = which === "instr";
+  document.getElementById("tasksView").hidden = isInstr;
+  document.getElementById("instrView").hidden = !isInstr;
+  document.getElementById("tabTasks").classList.toggle("on", !isInstr);
+  document.getElementById("tabInstr").classList.toggle("on", isInstr);
+  window.scrollTo({top:0});
+}
+document.getElementById("tabTasks").onclick = () => showTab("tasks");
+document.getElementById("tabInstr").onclick = () => { showTab("instr"); renderInstr(); };
+document.getElementById("iq").oninput = renderInstr;
+
+render();
+</script>
+</body>
+</html>
